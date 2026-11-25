@@ -1,88 +1,628 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="description" content="">
-  <meta name="author" content="">
-  <link rel="icon" href="img/favicon.ico">
-  <title>Ravi's Portfolio</title>
-  <!-- Bootstrap core CSS -->
-  <link href="css/bootstrap.css" rel="stylesheet">
-  <!-- Custom styles for this template -->
-  <link href="css/narrow-jumbotron.css" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tejasvi Ravi — Software Engineer at Google (Gemini on XR & AI Glasses).">
+  <meta name="author" content="Tejasvi Ravi">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230A0C0F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='26' fill='%2310B981'>TR</text></svg>">
+  <title>tejasvi-ravi // swe @ google</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    /**
+     * Resolves the initial color theme from the user's system preference, defaulting to dark.
+     * @returns {string} Active theme name ('light' or 'dark').
+     */
+    function resolvePreferredTheme() {
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      return prefersLight ? 'light' : 'dark';
+    }
+
+    document.documentElement.setAttribute('data-theme', resolvePreferredTheme());
+  </script>
+  <style>
+    :root {
+      --bg: #0A0C0F;
+      --surface: #11141A;
+      --border: #222834;
+      --fg: #ECEFF4;
+      --fg-dim: #9AA5B8;
+      --fg-muted: #647084;
+      --accent: #10B981;
+      --accent-dim: rgba(16, 185, 129, 0.12);
+      --link: #38BDF8;
+      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #CBD5E1;
+      --fg: #0F172A;
+      --fg-dim: #334155;
+      --fg-muted: #64748B;
+      --accent: #059669;
+      --accent-dim: rgba(5, 150, 105, 0.1);
+      --link: #0284C7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      padding: 0 20px 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    /* Terminal Header */
+    .sys-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .prompt {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .bar-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .cmd-trigger,
+    .mode-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    .cmd-trigger:hover,
+    .mode-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Identity Block */
+    .identity {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 24px;
+      padding: 40px 0 36px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .avatar {
+      width: 112px;
+      height: 112px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .identity h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .role-line {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .summary {
+      color: var(--fg-dim);
+      font-size: 0.96rem;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 16px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    /* Section Blocks */
+    .block {
+      padding: 36px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .block-head {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .block-head::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Log Entries */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .log-entry {
+      display: grid;
+      grid-template-columns: 155px 1fr;
+      gap: 18px;
+    }
+
+    .log-time {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--fg-muted);
+      padding-top: 3px;
+    }
+
+    .log-body h3 {
+      font-size: 1.01rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .log-body p {
+      font-size: 0.92rem;
+      color: var(--fg-dim);
+    }
+
+    .inline-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .inline-tags code {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: var(--fg-dim);
+    }
+
+    /* Command Palette Modal */
+    .palette-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 12vh 16px 16px;
+      z-index: 50;
+    }
+
+    .palette-backdrop[hidden] {
+      display: none;
+    }
+
+    .palette {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    .palette-input {
+      width: 100%;
+      padding: 14px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .palette-list {
+      list-style: none;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .palette-item a {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 6px;
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      text-decoration: none;
+    }
+
+    .palette-item a:hover {
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .footer {
+      padding-top: 28px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .identity {
+        grid-template-columns: 1fr;
+      }
+
+      .log-entry {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+  </style>
 </head>
-
-<script>
-  (function (i, s, o, g, r, a, m) {
-    i['GoogleAnalyticsObject'] = r; i[r] = i[r] || function () {
-      (i[r].q = i[r].q || []).push(arguments)
-    }, i[r].l = 1 * new Date(); a = s.createElement(o),
-      m = s.getElementsByTagName(o)[0]; a.async = 1; a.src = g; m.parentNode.insertBefore(a, m)
-  })(window, document, 'script', '//www.google-analytics.com/analytics.js', 'ga');
-  ga('create', 'UA-55731229-1', 'auto');
-  ga('send', 'pageview');
-</script>
-
 <body>
-  <div class="container">
-    <div class="header clearfix">
-      <nav>
-        <ul class="nav nav-pills float-right">
-          <li class="nav-item">
-            <a class="nav-link active" href="#">Home<span class="sr-only">(current)</span></a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="profile.html">Profile</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="connect.html">Connect</a>
-          </li>
-          <!--
-            <li class="nav-item">
-              <a class="nav-link" href="blogs.html">Blog</a>
-            </li> -->
-        </ul>
-      </nav>
-      <h3 class="text-muted">Tejasvi Ravi</h3>
-    </div>
+  <div class="wrap">
+    <header class="sys-bar">
+      <div><span class="prompt">~/ravisvi</span> $ whoami</div>
+      <div class="bar-controls">
+        <button type="button" class="cmd-trigger" id="openPaletteBtn" aria-label="Open quick navigation palette">
+          Jump [/]
+        </button>
+        <button type="button" class="mode-btn" id="modeToggleBtn" aria-label="Switch light and dark mode">
+          Light
+        </button>
+      </div>
+    </header>
 
-    <div class="container">
-      <div class="text-center">
-        <img src="img/profile-img.jpg" alt="Profile Picture" class="rounded-circle" width="20%">
-      </div>
-      </br>
-      <div class="text-center h4">
-        Hi!
-      </div>
-      <div>
-        <p>
-          I'm a software engineer @Google Asistant. My interests lie in reinforcement learning, distributed systems and
-          R".*".
-        </p>
-        <p>I'm a computer science masters graduate from <a href="https://www.umass.edu/">University of Massachusetts
-            Amherst</a> and have worked at Microsot, VMware RnD and a startup incubated at MIT Global Startup labs. <a
-            href=profile.html>More.</a></p>
-      </div>
-    </div>
+    <main>
+      <section class="identity" aria-label="Profile Summary">
+        <img class="avatar" src="img/profile-img.jpg" alt="Tejasvi Ravi at dusk on a mountain ridge">
+        <div>
+          <h1>Tejasvi Ravi</h1>
+          <div class="role-line">Software Engineer @ Google // SF Bay Area</div>
+          <p class="summary">
+            Leading multimodal user inputs, automated evals, and hillclimbing flywheels for Gemini on Android XR &amp; AI Glasses. ~8 yrs at Google across XR, Wallet/GPay Infrastructure, and Assistant.
+          </p>
+          <nav class="quick-links" aria-label="Profile Links">
+            <a href="https://www.linkedin.com/in/ravisvi/" target="_blank" rel="noopener noreferrer">[linkedin]</a>
+            <a href="https://scholar.google.com/citations?user=y3FlBTIAAAAJ&hl=en" target="_blank" rel="noopener noreferrer">[scholar]</a>
+            <a href="https://github.com/ravisvi" target="_blank" rel="noopener noreferrer">[github]</a>
+          </nav>
+        </div>
+      </section>
+
+      <section class="block" id="experience">
+        <h2 class="block-head">01 // Experience</h2>
+        <div class="log-list">
+          <article class="log-entry">
+            <div class="log-time">NOV 2026 &mdash; NOW</div>
+            <div class="log-body">
+              <h3>Google &middot; Staff Software Engineer</h3>
+              <p>Multimodal user inputs for Gemini on XR devices; loss capture, automated evaluations, and hillclimbing flywheel for AI Glasses.</p>
+              <div class="inline-tags">
+                <code>Gemini XR</code><code>AI Glasses</code><code>Eye Tracking</code><code>Model Evals</code>
+              </div>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">2024 &mdash; NOV 2026</div>
+            <div class="log-body">
+              <h3>Google &middot; Senior Software Engineer</h3>
+              <p>Multimodal input disambiguation for Gemini on Android XR, scalable training/eval flywheel infra, Gemini Live evals on Galaxy XR, and agentic bill-pay &amp; shopping prototypes.</p>
+              <div class="inline-tags">
+                <code>Android XR</code><code>Galaxy XR</code><code>Gemini Live</code><code>Agentic AI</code>
+              </div>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">2019 &mdash; APR 2024</div>
+            <div class="log-body">
+              <h3>Google &middot; SWE II (Payments/Wallet) &amp; SWE (Assistant)</h3>
+              <p>Built large-scale GPay behavioral pipelines &amp; Wallet DPAN token repair pipelines (+millions of transactions in 2 mos); shipped personalized music grammar/intents on Google Assistant.</p>
+              <div class="inline-tags">
+                <code>Google Wallet</code><code>GPay Pipelines</code><code>Google Assistant</code>
+              </div>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">MAY &mdash; AUG 2018</div>
+            <div class="log-body">
+              <h3>Microsoft &middot; SWE Intern</h3>
+              <p>Built conversational agent for the Office Release team (Azure AI, LUIS, C#); won 1st place at the 2018 ML &amp; Data Analytics Hackathon (100+ participants).</p>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">2015 &mdash; AUG 2017</div>
+            <div class="log-body">
+              <h3>VMware R&amp;D &middot; Member of Technical Staff 2 (promoted from MTS)</h3>
+              <p>Implemented neXt-gen VASA Provider (xVP) frontend in vSphere SPBM, prototyped Host-based SPBM, built vSAN PowerCLI cmdlets, and co-invented US Patent US11113142B2.</p>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">2013 &mdash; 2014</div>
+            <div class="log-body">
+              <h3>TagAlong (MIT GSL) &amp; 2x Google Summer of Code</h3>
+              <p>Co-founded ride-sharing startup TagAlong at MIT Global Startup Labs; completed two GSoC fellowships building decentralized P2P microblogging (Tahrir / Freenet).</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="block" id="publications">
+        <h2 class="block-head">02 // Publications &amp; Patent</h2>
+        <div class="log-list">
+          <article class="log-entry">
+            <div class="log-time">CHI 2026</div>
+            <div class="log-body">
+              <h3><a href="https://arxiv.org/abs/2603.10465" target="_blank" rel="noopener noreferrer">MoXaRt: Audio-Visual Object-Guided Sound Interaction for XR &nearr;</a></h3>
+              <p>Cascaded real-time audio-visual source separation isolating up to 5 concurrent sound sources in Extended Reality.</p>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">IEEE 2024</div>
+            <div class="log-body">
+              <h3><a href="https://scholar.google.com/citations?user=y3FlBTIAAAAJ&hl=en" target="_blank" rel="noopener noreferrer">Gen-AI for User Safety &middot; LLM Benchmarking &middot; Gen-AI in Finance &nearr;</a></h3>
+              <p>Three papers at IEEE BigData 2024 examining multimodal safety guardrails, LLM evaluation benchmarks, and financial LLM deployment.</p>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">US PATENT 2021</div>
+            <div class="log-body">
+              <h3><a href="https://patents.google.com/patent/US11113142B2/en" target="_blank" rel="noopener noreferrer">US11113142B2: Early Risk Detection in a Software-Defined Data Center &nearr;</a></h3>
+              <p>Proactive state-transition risk detection and workload mitigation in virtualized cloud clusters.</p>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">ELSEVIER 2018</div>
+            <div class="log-body">
+              <h3><a href="https://doi.org/10.1016/j.compind.2018.01.018" target="_blank" rel="noopener noreferrer">Early Risk Detection System for the Cloud with Log Parser &nearr;</a></h3>
+              <p>Published in <em>Computers in Industry</em>; pairs Apriori association-rule mining with ML classification over SDDC logs.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="block" id="projects">
+        <h2 class="block-head">03 // Systems &amp; ML Projects</h2>
+        <div class="log-list">
+          <article class="log-entry">
+            <div class="log-time">MARL</div>
+            <div class="log-body">
+              <h3><a href="assets/understudy-approach.pdf" target="_blank" rel="noopener noreferrer">Understudy Approach &mdash; Cooperative Multi-Agent RL &nearr;</a></h3>
+              <p>Composes simpler single-objective policies so multi-agent teams learn cooperative spatial tasks faster.</p>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">VISION</div>
+            <div class="log-body">
+              <h3><a href="https://github.com/ravisvi/super-resolution-videos" target="_blank" rel="noopener noreferrer">Super-Resolution Videos via Temporal SRGANs &nearr;</a></h3>
+              <p>Modified perceptual and temporal loss functions to super-resolve video streams without frame flicker.</p>
+            </div>
+          </article>
+
+          <article class="log-entry">
+            <div class="log-time">DB KERNEL</div>
+            <div class="log-body">
+              <h3>Greenplum Distributed Database QoS</h3>
+              <p>Priority-based process CPU/IO throttling across master and segment nodes; 80% faster high-priority queries (1st of 70 capstone projects).</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="block" id="education">
+        <h2 class="block-head">04 // Education</h2>
+        <div class="log-list">
+          <article class="log-entry">
+            <div class="log-time">2017 &mdash; 2018</div>
+            <div class="log-body">
+              <h3>University of Massachusetts Amherst &middot; M.S. Computer Science</h3>
+              <p>ML, Neural Networks, Computer Vision, Applied Information Retrieval, Systems for Data Science, Blockchains &amp; Distributed Systems.</p>
+            </div>
+          </article>
+          <article class="log-entry">
+            <div class="log-time">2011 &mdash; 2015</div>
+            <div class="log-body">
+              <h3>PES Institute of Technology (PESIT) &middot; B.E. Computer Science (GPA 9.12)</h3>
+              <p>Co-founded PES Entrepreneurship Cell; Research Student at Centre for Cloud &amp; Big Data.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
 
     <footer class="footer">
-      <div class="text-center">
-        <a href="https://www.linkedin.com/in/ravisvi">linkedin</a>
-        | <a href="https://github.com/ravisvi">github</a>
-        | <a href="https://twitter.com/ravisvi">twitter</a></div>
-      <div class="text-center">&copy;ravitejasvi.com</div>
+      <span>status: swe@google.com // ravitejasvi.com</span>
+      <span>press `/` to jump</span>
     </footer>
+  </div>
 
-  </div> <!-- /container -->
+  <!-- Quick Command Palette -->
+  <div class="palette-backdrop" id="paletteBackdrop" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Quick Jump">
+      <input type="text" class="palette-input" id="paletteInput" placeholder="Filter commands (experience, scholar, linkedin, projects)...">
+      <ul class="palette-list" id="paletteList">
+        <li class="palette-item" data-keywords="experience work google xr glasses wallet"><a href="#experience"><span>Go to Experience</span><span>#01</span></a></li>
+        <li class="palette-item" data-keywords="research publications papers patent chi ieee"><a href="#publications"><span>Go to Publications &amp; Patent</span><span>#02</span></a></li>
+        <li class="palette-item" data-keywords="projects marl srgan greenplum"><a href="#projects"><span>Go to Projects</span><span>#03</span></a></li>
+        <li class="palette-item" data-keywords="education umass pesit"><a href="#education"><span>Go to Education</span><span>#04</span></a></li>
+        <li class="palette-item" data-keywords="linkedin social profile"><a href="https://www.linkedin.com/in/ravisvi/" target="_blank" rel="noopener noreferrer"><span>Open LinkedIn</span><span>ext &nearr;</span></a></li>
+        <li class="palette-item" data-keywords="scholar google citations papers"><a href="https://scholar.google.com/citations?user=y3FlBTIAAAAJ&hl=en" target="_blank" rel="noopener noreferrer"><span>Open Google Scholar</span><span>ext &nearr;</span></a></li>
+        <li class="palette-item" data-keywords="github code repos"><a href="https://github.com/ravisvi" target="_blank" rel="noopener noreferrer"><span>Open GitHub</span><span>ext &nearr;</span></a></li>
+      </ul>
+    </div>
+  </div>
 
-  <!-- Bootstrap core JavaScript
-    ================================================== -->
-  <!-- Placed at the end of the document so the pages load faster -->
-  <!-- IE10 viewport hack for Surface/desktop Windows 8 bug -->
-  <script src="js/ie10-viewport-bug-workaround.js"></script>
+  <script>
+    /**
+     * Applies the specified theme to the root element and updates the toggle label.
+     * @param {string} theme - Target theme identifier ('dark' or 'light').
+     * @param {HTMLButtonElement} modeBtn - Button displaying the opposite theme action.
+     * @returns {void}
+     */
+    function applySystemsTheme(theme, modeBtn) {
+      document.documentElement.setAttribute('data-theme', theme);
+      modeBtn.textContent = theme === 'dark' ? 'Light' : 'Dark';
+    }
 
+    /**
+     * Toggles the visibility of the quick-jump command palette and manages input focus.
+     * @param {boolean} shouldOpen - Whether the palette modal should be displayed.
+     * @param {HTMLElement} backdrop - Modal backdrop element.
+     * @param {HTMLInputElement} input - Filter text input inside the modal.
+     * @returns {void}
+     */
+    function setPaletteVisibility(shouldOpen, backdrop, input) {
+      backdrop.hidden = !shouldOpen;
+      if (shouldOpen) {
+        input.value = '';
+        filterPaletteCommands('', document.querySelectorAll('.palette-item'));
+        input.focus();
+      }
+    }
+
+    /**
+     * Filters command palette list items based on a case-insensitive query string.
+     * @param {string} query - Search substring entered by the user.
+     * @param {NodeListOf<HTMLElement>} items - Command list item elements.
+     * @returns {void}
+     */
+    function filterPaletteCommands(query, items) {
+      const normalized = query.trim().toLowerCase();
+      items.forEach((item) => {
+        const haystack = (item.dataset.keywords || '') + ' ' + item.textContent.toLowerCase();
+        item.hidden = normalized.length > 0 && !haystack.includes(normalized);
+      });
+    }
+
+    /**
+     * Registers global keyboard shortcuts ('/' to open and 'Escape' to close) for the palette.
+     * @param {HTMLElement} backdrop - Modal backdrop element.
+     * @param {HTMLInputElement} input - Filter text input inside the modal.
+     * @returns {void}
+     */
+    function bindPaletteKeyboard(backdrop, input) {
+      document.addEventListener('keydown', (event) => {
+        if (event.key === '/' && document.activeElement !== input) {
+          event.preventDefault();
+          setPaletteVisibility(true, backdrop, input);
+        } else if (event.key === 'Escape' && !backdrop.hidden) {
+          setPaletteVisibility(false, backdrop, input);
+        }
+      });
+    }
+
+    /**
+     * Wires theme toggling, OS color-scheme sync, palette click handlers, and filtering.
+     * @returns {void}
+     */
+    function initSystemsPortfolio() {
+      const modeBtn = document.getElementById('modeToggleBtn');
+      const openBtn = document.getElementById('openPaletteBtn');
+      const backdrop = document.getElementById('paletteBackdrop');
+      const input = document.getElementById('paletteInput');
+      const items = document.querySelectorAll('.palette-item');
+      let manualOverride = false;
+
+      applySystemsTheme(document.documentElement.getAttribute('data-theme') || 'dark', modeBtn);
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+          if (!manualOverride) applySystemsTheme(e.matches ? 'light' : 'dark', modeBtn);
+        });
+      }
+
+      modeBtn.addEventListener('click', () => {
+        manualOverride = true;
+        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        applySystemsTheme(current === 'dark' ? 'light' : 'dark', modeBtn);
+      });
+
+      openBtn.addEventListener('click', () => setPaletteVisibility(true, backdrop, input));
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) setPaletteVisibility(false, backdrop, input);
+      });
+      input.addEventListener('input', () => filterPaletteCommands(input.value, items));
+      items.forEach((item) => item.addEventListener('click', () => setPaletteVisibility(false, backdrop, input)));
+      bindPaletteKeyboard(backdrop, input);
+    }
+
+    initSystemsPortfolio();
+  </script>
 </body>
-
 </html>
