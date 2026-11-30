@@ -55,15 +55,11 @@
 
         <div class="prose">
           <p>
-            I started by building a personal Android fitness app (<a href="https://github.com/ravisvi/fit" target="_blank" rel="noopener noreferrer">SimplyFit</a>) tailored to my hybrid workout routine. Using different models for different agent personas to build and test it eventually led me to extract a lightweight GitHub Actions agent harness (<a href="https://github.com/ravisvi/tinyteam" target="_blank" rel="noopener noreferrer">TinyTeam</a>), so I could file issues and let agents work on features on their own.
+            I started by building a personal Android fitness app (<a href="https://github.com/ravisvi/fit" target="_blank" rel="noopener noreferrer">SimplyFit</a>) for my hybrid workout routine. As I began using different models as separate agent personas to help build and test it, that workflow grew into a small GitHub Actions harness (<a href="https://github.com/ravisvi/tinyteam" target="_blank" rel="noopener noreferrer">TinyTeam</a>) so I could file issues and let agents work on features on their own.
           </p>
 
           <p>
-            If agents are going to touch UI code, I wanted automated visual checks without booting an Android Emulator in GitHub Actions on every PR. I'm new to coding Android apps, so I hadn't come across <strong>Roborazzi</strong> or <strong>Paparazzi</strong>, and I didn't want to spend much time setting up dedicated frameworks until my use case needed them. Instead, I put together a small Robolectric + Python setup to customize across repos and learn how JVM rendering works.
-          </p>
-
-          <p>
-            Wiring up the Compose render tests, a zero-dependency PNG differ, and inline PR diff summaries with modern coding and multimodal models was surprisingly painless.
+            Once agents started editing UI code, I needed a way to check visual changes in CI without booting an Android Emulator on every PR. I'm new to Android dev, so I hadn't come across <strong>Roborazzi</strong> or <strong>Paparazzi</strong> yet and didn't want to invest in a dedicated framework before knowing what I needed. Instead, I put together a small Robolectric + pure-Python PNG diff setup to learn how JVM rendering works. With current coding and multimodal models, getting the render tests, pixel differ, and inline PR summaries running was surprisingly painless.
           </p>
 
           <h2>Approach: Deterministic checks before LLM calls</h2>
