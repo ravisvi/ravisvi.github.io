@@ -12,10 +12,14 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     /**
-     * Resolves the initial color theme from the user's system preference, defaulting to dark.
+     * Resolves the initial color theme from localStorage or the user's system preference, defaulting to dark.
      * @returns {string} Active theme name ('light' or 'dark').
      */
     function resolvePreferredTheme() {
+      try {
+        const saved = window.localStorage.getItem('ravisvi-theme');
+        if (saved === 'light' || saved === 'dark') return saved;
+      } catch (e) {}
       const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
       return prefersLight ? 'light' : 'dark';
     }
@@ -351,6 +355,7 @@
             Leading multimodal user inputs, automated evals, and hillclimbing flywheels for Gemini on Android XR &amp; AI Glasses. ~8 yrs at Google across XR, Wallet/GPay Infrastructure, and Assistant.
           </p>
           <nav class="quick-links" aria-label="Profile Links">
+            <a href="#blog">[blog]</a>
             <a href="https://www.linkedin.com/in/ravisvi/" target="_blank" rel="noopener noreferrer">[linkedin]</a>
             <a href="https://scholar.google.com/citations?user=y3FlBTIAAAAJ&hl=en" target="_blank" rel="noopener noreferrer">[scholar]</a>
             <a href="https://github.com/ravisvi" target="_blank" rel="noopener noreferrer">[github]</a>
@@ -358,8 +363,24 @@
         </div>
       </section>
 
+      <section class="block" id="blog">
+        <h2 class="block-head">01 // Blog</h2>
+        <div class="log-list">
+          <article class="log-entry">
+            <div class="log-time">NOV 29, 2026</div>
+            <div class="log-body">
+              <h3><a href="blog/visual-ui-audits-without-emulators.html">Visual UI audits without emulators on Android &rarr;</a></h3>
+              <p>Deterministic Robolectric Compose renders, pure-Python pixel diffs in GitHub PRs, and multimodal review nits while building SimplyFit and TinyTeam.</p>
+              <div class="inline-tags">
+                <code>Android</code><code>Jetpack Compose</code><code>Robolectric</code><code>TinyTeam</code>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
       <section class="block" id="experience">
-        <h2 class="block-head">01 // Experience</h2>
+        <h2 class="block-head">02 // Experience</h2>
         <div class="log-list">
           <article class="log-entry">
             <div class="log-time">NOV 2026 &mdash; NOW</div>
@@ -421,7 +442,7 @@
       </section>
 
       <section class="block" id="publications">
-        <h2 class="block-head">02 // Publications &amp; Patent</h2>
+        <h2 class="block-head">03 // Publications &amp; Patent</h2>
         <div class="log-list">
           <article class="log-entry">
             <div class="log-time">CHI 2026</div>
@@ -458,7 +479,7 @@
       </section>
 
       <section class="block" id="projects">
-        <h2 class="block-head">03 // Systems &amp; ML Projects</h2>
+        <h2 class="block-head">04 // Systems &amp; ML Projects</h2>
         <div class="log-list">
           <article class="log-entry">
             <div class="log-time">MARL</div>
@@ -487,7 +508,7 @@
       </section>
 
       <section class="block" id="education">
-        <h2 class="block-head">04 // Education</h2>
+        <h2 class="block-head">05 // Education</h2>
         <div class="log-list">
           <article class="log-entry">
             <div class="log-time">2017 &mdash; 2018</div>
@@ -516,12 +537,13 @@
   <!-- Quick Command Palette -->
   <div class="palette-backdrop" id="paletteBackdrop" hidden>
     <div class="palette" role="dialog" aria-modal="true" aria-label="Quick Jump">
-      <input type="text" class="palette-input" id="paletteInput" placeholder="Filter commands (experience, scholar, linkedin, projects)...">
+      <input type="text" class="palette-input" id="paletteInput" placeholder="Filter commands (blog, experience, scholar, linkedin, projects)...">
       <ul class="palette-list" id="paletteList">
-        <li class="palette-item" data-keywords="experience work google xr glasses wallet"><a href="#experience"><span>Go to Experience</span><span>#01</span></a></li>
-        <li class="palette-item" data-keywords="research publications papers patent chi ieee"><a href="#publications"><span>Go to Publications &amp; Patent</span><span>#02</span></a></li>
-        <li class="palette-item" data-keywords="projects marl srgan greenplum"><a href="#projects"><span>Go to Projects</span><span>#03</span></a></li>
-        <li class="palette-item" data-keywords="education umass pesit"><a href="#education"><span>Go to Education</span><span>#04</span></a></li>
+        <li class="palette-item" data-keywords="blog writing posts android robolectric tinyteam"><a href="#blog"><span>Go to Blog</span><span>#01</span></a></li>
+        <li class="palette-item" data-keywords="experience work google xr glasses wallet"><a href="#experience"><span>Go to Experience</span><span>#02</span></a></li>
+        <li class="palette-item" data-keywords="research publications papers patent chi ieee"><a href="#publications"><span>Go to Publications &amp; Patent</span><span>#03</span></a></li>
+        <li class="palette-item" data-keywords="projects marl srgan greenplum"><a href="#projects"><span>Go to Projects</span><span>#04</span></a></li>
+        <li class="palette-item" data-keywords="education umass pesit"><a href="#education"><span>Go to Education</span><span>#05</span></a></li>
         <li class="palette-item" data-keywords="linkedin social profile"><a href="https://www.linkedin.com/in/ravisvi/" target="_blank" rel="noopener noreferrer"><span>Open LinkedIn</span><span>ext &nearr;</span></a></li>
         <li class="palette-item" data-keywords="scholar google citations papers"><a href="https://scholar.google.com/citations?user=y3FlBTIAAAAJ&hl=en" target="_blank" rel="noopener noreferrer"><span>Open Google Scholar</span><span>ext &nearr;</span></a></li>
         <li class="palette-item" data-keywords="github code repos"><a href="https://github.com/ravisvi" target="_blank" rel="noopener noreferrer"><span>Open GitHub</span><span>ext &nearr;</span></a></li>
@@ -610,7 +632,9 @@
       modeBtn.addEventListener('click', () => {
         manualOverride = true;
         const current = document.documentElement.getAttribute('data-theme') || 'dark';
-        applySystemsTheme(current === 'dark' ? 'light' : 'dark', modeBtn);
+        const next = current === 'dark' ? 'light' : 'dark';
+        try { window.localStorage.setItem('ravisvi-theme', next); } catch (e) {}
+        applySystemsTheme(next, modeBtn);
       });
 
       openBtn.addEventListener('click', () => setPaletteVisibility(true, backdrop, input));

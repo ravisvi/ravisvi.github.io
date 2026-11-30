@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Engineering notes by Tejasvi Ravi — Android, agentic systems, evals, and side projects.">
+  <meta name="author" content="Tejasvi Ravi">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230A0C0F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='26' fill='%2310B981'>TR</text></svg>">
+  <title>blog // tejasvi-ravi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="blog.css">
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('ravisvi-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+          return;
+        }
+      } catch (e) {}
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      document.documentElement.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+    })();
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="sys-bar">
+      <div><span class="prompt"><a href="../index.html">~/ravisvi</a>/blog</span> $ ls -lt</div>
+      <div class="bar-controls">
+        <a class="nav-btn" href="../index.html">&larr; Home</a>
+        <button type="button" class="mode-btn" id="modeToggleBtn" aria-label="Switch light and dark mode">Light</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="block" aria-label="Blog Posts">
+        <h1 class="block-head">Blog</h1>
+        <div class="log-list">
+          <article class="log-entry">
+            <div class="log-time">NOV 29, 2026</div>
+            <div class="log-body">
+              <h3><a href="visual-ui-audits-without-emulators.html">Visual UI audits without emulators on Android</a></h3>
+              <p>Deterministic Robolectric Compose renders, pure-Python pixel diffs in GitHub PRs, and multimodal review nits while building SimplyFit and TinyTeam.</p>
+              <div class="inline-tags">
+                <code>Android</code><code>Jetpack Compose</code><code>Robolectric</code><code>TinyTeam</code>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span><a href="../index.html">&larr; home</a></span>
+      <span>ravitejasvi.com</span>
+    </footer>
+  </div>
+
+  <script src="theme.js"></script>
+</body>
+</html>

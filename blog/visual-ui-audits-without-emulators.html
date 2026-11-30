@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Visual UI audits without emulators on Android — deterministic Robolectric renders, pure-Python pixel diffs, and multimodal review for agent-authored UI changes.">
+  <meta name="author" content="Tejasvi Ravi">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230A0C0F'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='700' font-size='26' fill='%2310B981'>TR</text></svg>">
+  <title>Visual UI audits without emulators on Android // Tejasvi Ravi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="blog.css">
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('ravisvi-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+          return;
+        }
+      } catch (e) {}
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      document.documentElement.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+    })();
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="sys-bar">
+      <div><span class="prompt"><a href="../index.html">~/ravisvi</a>/<a href="index.html">blog</a></span> $ cat visual-ui-audits.md</div>
+      <div class="bar-controls">
+        <a class="nav-btn" href="index.html">&larr; Blog</a>
+        <a class="nav-btn" href="../index.html">Home</a>
+        <button type="button" class="mode-btn" id="modeToggleBtn" aria-label="Switch light and dark mode">Light</button>
+      </div>
+    </header>
+
+    <main>
+      <article>
+        <header class="post-header">
+          <div class="post-meta">
+            <span>NOV 29, 2026</span>
+            <span>&middot;</span>
+            <span>~4 min read</span>
+          </div>
+          <h1>Visual UI audits without emulators on Android</h1>
+          <div class="inline-tags">
+            <code>Android</code>
+            <code>Jetpack Compose</code>
+            <code>Robolectric</code>
+            <code>TinyTeam</code>
+          </div>
+        </header>
+
+        <div class="prose">
+          <p>
+            I'm building an automated agent harness (<a href="https://github.com/ravisvi/tinyteam" target="_blank" rel="noopener noreferrer">TinyTeam</a>) so I can file GitHub issues on my personal Android fitness app (<a href="https://github.com/ravisvi/fit" target="_blank" rel="noopener noreferrer">SimplyFit</a>) and have coding agents build features on their own.
+          </p>
+
+          <p>
+            If agents are going to touch UI code, I wanted automated visual checks without booting an Android Emulator in GitHub Actions on every PR. I'm new to coding Android apps, so I hadn't come across <strong>Roborazzi</strong> or <strong>Paparazzi</strong>, and I didn't want to spend much time setting up dedicated frameworks until my use case needed them. Instead, I put together a small Robolectric + Python setup to customize across repos and learn how JVM rendering works.
+          </p>
+
+          <p>
+            Wiring up the Compose render tests, a zero-dependency PNG differ, and inline PR diff summaries with modern coding and multimodal models was surprisingly painless.
+          </p>
+
+          <h2>Approach: Deterministic checks before LLM calls</h2>
+
+          <p>
+            Running a vision model on every screen on every commit gets noisy and expensive quickly, so I split the check into deterministic steps first and multimodal review only when pixels actually move:
+          </p>
+
+<pre><code>Compose UI Test (Robolectric Native Graphics on JVM)
+   │  └─ 0 tokens: &gt;= 48dp touch-target &amp; 1.3x font-scale checks + PNG renders
+   ▼
+Pure-Python Pixel Differ (visual_diff.py)
+   │  └─ 0 tokens: diff vs. goldens; skip PNGs &amp; LLM when 0 screens changed
+   ▼
+Before | After | Diff Composites on Orphan Branch (tinyteam-artifacts)
+   │  └─ Embedded directly in the GitHub PR
+   ▼
+Multimodal Review (when visual diffs trigger, or on targeted UX passes)</code></pre>
+
+          <p>
+            On the Android side, turning on Robolectric's Native Graphics mode (<code>@GraphicsMode(GraphicsMode.Mode.NATIVE)</code>) and <code>robolectric.pixelCopyRenderMode = "hardware"</code> in <code>app/build.gradle.kts</code> lets Jetpack Compose draw onto an Android <code>Canvas</code> inside a normal JUnit test on standard <code>ubuntu-latest</code> GitHub Actions runners without an emulator or KVM.
+          </p>
+
+          <p>
+            In <a href="https://github.com/ravisvi/fit/blob/main/app/src/test/java/com/ravi/fit/ui/SimplyFitGoldenScreenshotTest.kt" target="_blank" rel="noopener noreferrer">SimplyFitGoldenScreenshotTest.kt</a>, the test mounts the app shell at a Pixel viewport (<code>w411dp-h891dp-xxhdpi</code>), checks <code>&gt;= 48dp</code> bottom-nav touch targets, clicks through the tabs, and dumps <code>LocalView.current</code> to PNG:
+          </p>
+
+<pre><code>private fun captureSnapshot(screenName: String) {
+    composeRule.waitForIdle()
+    val view = checkNotNull(hostView)
+    val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+    view.draw(Canvas(bitmap))
+    writePng(File("build/outputs/snapshots", "$screenName.png"), bitmap)
+    if (shouldRecordGoldens()) {
+        writePng(File("src/test/snapshots", "$screenName.png"), bitmap)
+    }
+    bitmap.recycle()
+}</code></pre>
+
+          <p>
+            Running Gradle with <code>-PrecordSnapshots=true</code> refreshes the committed goldens; a regular <code>./gradlew testDebugUnitTest</code> just renders fresh PNGs into <code>build/outputs/snapshots/</code>.
+          </p>
+
+          <p>
+            For diffing, I wrote <a href="https://github.com/ravisvi/tinyteam/blob/main/scripts/visual_diff.py" target="_blank" rel="noopener noreferrer">visual_diff.py</a> using only Python's standard library (<code>struct</code> + <code>zlib</code>) so <code>tinyteam</code> stays dependency-free. It compares renders against goldens (channel tolerance <code>8</code>, change threshold <code>0.25%</code>) and writes <strong>Before | After | Pixel Diff</strong> composites to an orphan <code>tinyteam-artifacts</code> branch, keeping binary PNGs out of <code>main</code> while rendering them inline on GitHub PRs. Building it was fun, though making a custom differ fully effective needs quality iterations of its own.
+          </p>
+
+          <h2>Results</h2>
+
+          <h3>1. Inline PR diffs on Linux CI (<code>ravisvi/fit#10</code> vs. <code>#12</code>)</h3>
+
+          <p>
+            When TinyTeam's developer agent implemented <a href="https://github.com/ravisvi/fit/issues/9" target="_blank" rel="noopener noreferrer">Feature Request #9</a> (<em>surfacing the last-session recap and next-workout Coach focus across Today, Runs, and Strength</em>), it opened <a href="https://github.com/ravisvi/fit/pull/10" target="_blank" rel="noopener noreferrer">PR #10</a>, passed <code>ubuntu-latest</code> CI without an emulator, and attached the diff report automatically. As a control, <a href="https://github.com/ravisvi/fit/pull/12" target="_blank" rel="noopener noreferrer">PR #12</a> changed only docs and a policy test (no app UI code):
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Metric</th>
+                  <th>PR #10 (UI Feature Change)</th>
+                  <th>PR #12 (README + Policy Test, no UI changes)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>GitHub Actions CI (<code>ubuntu-latest</code>)</strong></td>
+                  <td><code>PASS</code> (<code>2m 41s</code>)</td>
+                  <td><code>PASS</code> (<code>3m 38s</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Suites / Tests</strong></td>
+                  <td>29 suites / 211 tests</td>
+                  <td>29 suites / 212 tests</td>
+                </tr>
+                <tr>
+                  <td><strong>UI Visual Diffs</strong></td>
+                  <td><strong>4 changed / 5 checked</strong></td>
+                  <td><strong>0 changed / 5 checked</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            On PR <code>#10</code>, the 4 changed screens showed <code>14.24%</code> to <code>40.31%</code> pixel diffs, while the untouched Settings screen matched at <strong>0 changed pixels out of 3.3 million</strong>. On PR <code>#12</code>, all <strong>5 of 5</strong> screens matched with zero false positives.
+          </p>
+
+          <p>
+            Here are the actual <code>Before | After | Pixel Diff</code> composites from <a href="https://github.com/ravisvi/fit/pull/10" target="_blank" rel="noopener noreferrer">PR #10</a>:
+          </p>
+
+          <figure>
+            <a href="assets/visual-ui-audits-without-emulators/sf_runs_dark_diff.png" target="_blank" rel="noopener noreferrer">
+              <img src="assets/visual-ui-audits-without-emulators/sf_runs_dark_diff.png" alt="SimplyFit Runs tab Before, After, and Pixel Diff from PR #10" loading="lazy">
+            </a>
+            <figcaption>Runs tab (dark mode): Before | After | Pixel Diff from PR #10 (40.31% pixels changed due to vertical shift).</figcaption>
+          </figure>
+
+          <figure>
+            <a href="assets/visual-ui-audits-without-emulators/sf_today_dark_diff.png" target="_blank" rel="noopener noreferrer">
+              <img src="assets/visual-ui-audits-without-emulators/sf_today_dark_diff.png" alt="SimplyFit Today tab (dark mode) Before, After, and Pixel Diff from PR #10" loading="lazy">
+            </a>
+            <figcaption>Today tab (dark mode): Before | After | Pixel Diff from PR #10 (14.24% pixels changed).</figcaption>
+          </figure>
+
+          <figure>
+            <a href="assets/visual-ui-audits-without-emulators/sf_today_light_130font_diff.png" target="_blank" rel="noopener noreferrer">
+              <img src="assets/visual-ui-audits-without-emulators/sf_today_light_130font_diff.png" alt="SimplyFit Today tab (light mode, 1.3x font scale) Before, After, and Pixel Diff from PR #10" loading="lazy">
+            </a>
+            <figcaption>Today tab (light mode, 1.3x font scale): Before | After | Pixel Diff from PR #10 (18.40% pixels changed).</figcaption>
+          </figure>
+
+          <p>
+            I was surprised agents understood these composites&mdash;or at least claimed they understood them. For me, the red highlight mostly acted as a quick marker of where to focus and what changed. A better test setup would diff individual subcomponents inside a screen instead of comparing the entire viewport at once.
+          </p>
+
+          <h3>2. Multimodal review nits on rendered screens</h3>
+
+          <p>
+            Pixel diffs show what moved, not whether the screen is readable. During SimplyFit's Phase 8 palette refresh, passing the JVM-rendered PNGs and UX spec to a multimodal review pass flagged a few visual issues that passed every unit test. Most were small nits in my opinion, though good to clean up for the longer run:
+          </p>
+
+          <ul>
+            <li>
+              <strong>Tailor sheet (left = before, right = after):</strong> The selected chips (<code>Sore &mdash; Protect Run</code>, <code>30-Min Express</code>) blended into the dark background (<code>1.26:1</code>), so unselected outlined chips stood out more. The dark amber caution pill also sat too close to red (<code>1.08:1</code>). Adding a blue border + <code>&#x2713;</code> and warming up the amber made both states easier to read.
+            </li>
+          </ul>
+
+          <figure>
+            <a href="assets/visual-ui-audits-without-emulators/tailor-chips-and-amber-before-after.png" target="_blank" rel="noopener noreferrer">
+              <img src="assets/visual-ui-audits-without-emulators/tailor-chips-and-amber-before-after.png" alt="Tailor Workout Sheet Before (left) vs After (right) showing dark amber pill and selected filter chip contrast fixes" loading="lazy">
+            </a>
+            <figcaption>Tailor Workout Sheet: Before (left) vs. After (right) — selected chip contrast (1.26:1) and dark amber pill separation.</figcaption>
+          </figure>
+
+          <ul>
+            <li>
+              <strong>Today screen (left = before, right = after):</strong> Subtle design-language nits&mdash;the red <code>Cap &le; 138 BPM</code> box hid the squat-soreness reason in its <code>Why:</code> line, and neutral states (<code>Streak: 0 wks</code>, <code>New routine</code>) used the same green as Zone 2 progress. I'm not sure how much of this jumps out immediately to the human eye compared to an agent's eye, but as I use the app more I expect I'll subconsciously map colors to states, so keeping the design language consistent is nice to have.
+            </li>
+          </ul>
+
+          <figure>
+            <a href="assets/visual-ui-audits-without-emulators/today-cap-alert-before-after.png" target="_blank" rel="noopener noreferrer">
+              <img src="assets/visual-ui-audits-without-emulators/today-cap-alert-before-after.png" alt="Today screen Before (left) vs After (right) showing aligned red HR-cap explanation and neutral zero-streak badges" loading="lazy">
+            </a>
+            <figcaption>Today screen: Before (left) vs. After (right) — aligned HR-cap soreness explanation and neutral slate for zero-streak / new-routine pills.</figcaption>
+          </figure>
+
+          <h2>Learnings</h2>
+
+          <p>
+            After getting this working, I looked up what Android teams normally use for JVM screenshot tests&mdash;mostly <strong>Paparazzi</strong> (Cash App) and <strong>Roborazzi</strong>:
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Approach</th>
+                  <th>Engine</th>
+                  <th>Good at</th>
+                  <th>Trade-offs</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Paparazzi</strong></td>
+                  <td>Android Studio <code>LayoutLib</code></td>
+                  <td>Fast static component renders and long-scroll captures.</td>
+                  <td>No full Android runtime, so multi-tab click flows are awkward; sensitive to AGP upgrades.</td>
+                </tr>
+                <tr>
+                  <td><strong>Roborazzi</strong></td>
+                  <td>Robolectric Native Graphics</td>
+                  <td>Same JVM engine I used, plus Gradle <code>record</code>/<code>verify</code> tasks, perceptual diffing, and Compose helpers.</td>
+                  <td>Adds a Gradle plugin tied to Android/KMP rather than a stack-agnostic script.</td>
+                </tr>
+                <tr>
+                  <td><strong>Custom Robolectric + <code>visual_diff.py</code></strong></td>
+                  <td>Robolectric Native Graphics</td>
+                  <td>No extra Gradle plugins or Python deps; diff/composite script is reusable for Playwright or iOS later.</td>
+                  <td>Requires maintaining custom capture boilerplate and naive pixel diffing.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            Skipping Paparazzi makes sense for SimplyFit since the tests click through live tabs. Roborazzi is much closer to what I built on the exact same engine, and its perceptual diffing would help with noisy diffs. I opened <a href="https://github.com/ravisvi/fit/issues/16" target="_blank" rel="noopener noreferrer">ravisvi/fit#16</a> for TinyTeam's PM agent to queue evaluating a Roborazzi migration, as long as it keeps the PR-embedded <code>Before | After | Diff</code> composites and zero-emulator CI flow intact.
+          </p>
+
+          <p>
+            Most of the UI issues I actually caught happened while using the app in the gym, and they were usability problems rather than visual ones. Figuring out how to catch that kind of usability friction earlier is something I want to explore next.
+          </p>
+
+          <h2>Next</h2>
+
+          <p>
+            Putting JVM rendering and pixel diffs in front of a multimodal model gave me a lightweight way to sanity-check agent UI changes on Linux CI. Full-screen diffs still get noisy on vertical shifts, Robolectric skips real keyboards and system dialogs, and macOS vs. Linux fonts can drift, so it does not replace real-device testing or Roborazzi. As a starting point, though, it works well enough to catch real issues while I learn.
+          </p>
+
+          <p>
+            Next up, I'm letting TinyTeam run unattended on SimplyFit to collect real cost, noise, and merge numbers, evaluating the Roborazzi migration (<a href="https://github.com/ravisvi/fit/issues/16" target="_blank" rel="noopener noreferrer">ravisvi/fit#16</a>), and adding Playwright and iOS adapters. If you're curious, check out both repos or follow the open issues on <a href="https://github.com/ravisvi/fit/issues" target="_blank" rel="noopener noreferrer">SimplyFit</a> and <a href="https://github.com/ravisvi/tinyteam/issues" target="_blank" rel="noopener noreferrer">TinyTeam</a>.
+          </p>
+        </div>
+      </article>
+    </main>
+
+    <footer class="footer">
+      <span><a href="index.html">&larr; all posts</a> &middot; <a href="../index.html">home</a></span>
+      <span>ravitejasvi.com</span>
+    </footer>
+  </div>
+
+  <script src="theme.js"></script>
+</body>
+</html>
