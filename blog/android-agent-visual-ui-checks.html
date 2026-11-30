@@ -180,12 +180,12 @@ Multimodal Review (when visual diffs trigger, or on targeted UX passes)</code></
           <h3>2. Multimodal review nits on rendered screens</h3>
 
           <p>
-            Pixel diffs show what moved, not whether the screen is readable. During SimplyFit's Phase 8 palette refresh, passing the JVM-rendered PNGs and UX spec to a multimodal review pass flagged a few visual issues that passed every unit test. Most were small nits in my opinion, though good to clean up for the longer run:
+            Pixel diffs show what moved, not whether the screen is readable. During SimplyFit's Phase 8 palette refresh, passing the JVM-rendered PNGs and UX spec to a multimodal review pass flagged a few visual issues that passed every unit test. Most were small nits around glanceability and keeping one consistent color per state (red for alerts, amber for caution, green for Zone 2 progress, neutral slate for defaults). I'm not sure how much of the color stuff jumps out right away to the human eye compared to an agent's eye, but as I use the app more I expect I'll subconsciously map colors to states, so keeping the design language consistent is worth it:
           </p>
 
           <ul>
             <li>
-              <strong>Tailor sheet (left = before, right = after):</strong> The selected chips (<code>Sore &mdash; Protect Run</code>, <code>30-Min Express</code>) blended into the dark background (<code>1.26:1</code>), so unselected outlined chips stood out more. The dark amber caution pill also sat too close to red (<code>1.08:1</code>). Adding a blue border + <code>&#x2713;</code> and warming up the amber made both states easier to read.
+              <strong>Tailor sheet (left = before, right = after):</strong> It was hard to tell at a glance which options were active, because the selected chips (<code>Sore &mdash; Protect Run</code>, <code>30-Min Express</code>) blended into the dark background (<code>1.26:1</code>) while unselected outlined chips stood out more. The dark amber caution pill also sat close enough to red (<code>1.08:1</code>) that caution looked like an error state. Adding a blue border + <code>&#x2713;</code> and warming up the amber fixed both.
             </li>
           </ul>
 
@@ -198,7 +198,7 @@ Multimodal Review (when visual diffs trigger, or on targeted UX passes)</code></
 
           <ul>
             <li>
-              <strong>Today screen (left = before, right = after):</strong> Subtle design-language nits&mdash;the red <code>Cap &le; 138 BPM</code> box hid the squat-soreness reason in its <code>Why:</code> line, and neutral states (<code>Streak: 0 wks</code>, <code>New routine</code>) used the same green as Zone 2 progress. I'm not sure how much of this jumps out immediately to the human eye compared to an agent's eye, but as I use the app more I expect I'll subconsciously map colors to states, so keeping the design language consistent is nice to have.
+              <strong>Today screen (left = before, right = after):</strong> Two more consistency nits: the red <code>Cap &le; 138 BPM</code> box signaled a peak-soreness alert while its <code>Why:</code> line hid the squat-soreness reason, and neutral states (<code>Streak: 0 wks</code>, <code>New routine</code>) reused the same green meant for Zone 2 progress. Aligning the <code>Why:</code> copy and moving neutral pills to slate kept each color tied to one meaning.
             </li>
           </ul>
 
