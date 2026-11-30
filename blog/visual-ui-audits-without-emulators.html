@@ -253,11 +253,11 @@ Multimodal Review (when visual diffs trigger, or on targeted UX passes)</code></
           </div>
 
           <p>
-            Skipping Paparazzi makes sense for SimplyFit since the tests click through live tabs. Roborazzi is much closer to what I built on the exact same engine, and its perceptual diffing would help with noisy diffs. I opened <a href="https://github.com/ravisvi/fit/issues/16" target="_blank" rel="noopener noreferrer">ravisvi/fit#16</a> for TinyTeam's PM agent to queue evaluating a Roborazzi migration, as long as it keeps the PR-embedded <code>Before | After | Diff</code> composites and zero-emulator CI flow intact.
+            Skipping Paparazzi makes sense for SimplyFit since the tests click through live tabs. Roborazzi is much closer to what I built on the exact same engine, and its perceptual diffing helps with noisy diffs. I opened <a href="https://github.com/ravisvi/fit/issues/16" target="_blank" rel="noopener noreferrer">ravisvi/fit#16</a> for TinyTeam to evaluate migrating the capture layer while keeping PR-embedded <code>Before | After | Diff</code> composites and zero-emulator CI, and TinyTeam just implemented and merged that migration in <a href="https://github.com/ravisvi/fit/pull/18" target="_blank" rel="noopener noreferrer">PR #18</a>.
           </p>
 
           <p>
-            Most of the UI issues I actually caught happened while using the app in the gym, and they were usability problems rather than visual ones. Figuring out how to catch that kind of usability friction earlier is something I want to explore next.
+            Most of the UI issues I actually caught happened while using the app in the gym, and they were usability problems rather than visual ones. To make reporting those easier on the spot, I queued a feature request (<a href="https://github.com/ravisvi/fit/issues/19" target="_blank" rel="noopener noreferrer">ravisvi/fit#19</a>) for an in-app button on every screen that attaches a screenshot and sanitized logs straight to a GitHub issue. Figuring out how to catch that kind of usability friction earlier is something I want to explore next.
           </p>
 
           <h2>Next</h2>
@@ -267,7 +267,7 @@ Multimodal Review (when visual diffs trigger, or on targeted UX passes)</code></
           </p>
 
           <p>
-            Next up, I'm letting TinyTeam run unattended on SimplyFit to collect real cost, noise, and merge numbers, evaluating the Roborazzi migration (<a href="https://github.com/ravisvi/fit/issues/16" target="_blank" rel="noopener noreferrer">ravisvi/fit#16</a>), and adding Playwright and iOS adapters. If you're curious, check out both repos or follow the open issues on <a href="https://github.com/ravisvi/fit/issues" target="_blank" rel="noopener noreferrer">SimplyFit</a> and <a href="https://github.com/ravisvi/tinyteam/issues" target="_blank" rel="noopener noreferrer">TinyTeam</a>.
+            Next up, I'm letting TinyTeam run unattended on SimplyFit to collect real cost, noise, and merge numbers, shipping the in-app gym issue reporter (<a href="https://github.com/ravisvi/fit/issues/19" target="_blank" rel="noopener noreferrer">ravisvi/fit#19</a>), and adding Playwright and iOS adapters. If you're curious, check out both repos or follow the open issues on <a href="https://github.com/ravisvi/fit/issues" target="_blank" rel="noopener noreferrer">SimplyFit</a> and <a href="https://github.com/ravisvi/tinyteam/issues" target="_blank" rel="noopener noreferrer">TinyTeam</a>.
           </p>
         </div>
       </article>
