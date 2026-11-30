@@ -55,7 +55,7 @@
 
         <div class="prose">
           <p>
-            I'm building a personal Android fitness app (<a href="https://github.com/ravisvi/fit" target="_blank" rel="noopener noreferrer">SimplyFit</a>) using Antigravity and different models. The workflow ended up needing agents with different roles suited to different models, which turned into a small GitHub Actions harness (<a href="https://github.com/ravisvi/tinyteam" target="_blank" rel="noopener noreferrer">TinyTeam</a>).
+            I'm building a personal Android fitness app (<a href="https://github.com/ravisvi/fit" target="_blank" rel="noopener noreferrer">SimplyFit</a>) using Antigravity and multiple models. The workflow ended up needing agents with distinct roles suited to each model, which turned into a small GitHub Actions harness (<a href="https://github.com/ravisvi/tinyteam" target="_blank" rel="noopener noreferrer">TinyTeam</a>).
           </p>
 
           <p>
@@ -84,7 +84,7 @@ Multimodal Review (when visual diffs trigger, or on targeted UX passes)</code></
           </p>
 
           <p>
-            In <a href="https://github.com/ravisvi/fit/blob/main/app/src/test/java/com/ravi/fit/ui/SimplyFitGoldenScreenshotTest.kt" target="_blank" rel="noopener noreferrer">SimplyFitGoldenScreenshotTest.kt</a>, the test mounts the app shell at a Pixel viewport (<code>w411dp-h891dp-xxhdpi</code>), checks <code>&gt;= 48dp</code> bottom-nav touch targets, clicks through the tabs, and dumps <code>LocalView.current</code> to PNG:
+            In <a href="https://github.com/ravisvi/fit/blob/1947a190ebd1b89e329afadbf965628f28436f35/app/src/test/java/com/ravi/fit/ui/SimplyFitGoldenScreenshotTest.kt" target="_blank" rel="noopener noreferrer">SimplyFitGoldenScreenshotTest.kt</a> (since migrated to Roborazzi in <a href="https://github.com/ravisvi/fit/pull/18" target="_blank" rel="noopener noreferrer">PR #18</a>), the test mounts the app shell at a Pixel viewport (<code>w411dp-h891dp-xxhdpi</code>), checks <code>&gt;= 48dp</code> bottom-nav touch targets, clicks through the tabs, and dumps <code>LocalView.current</code> to PNG:
           </p>
 
 <pre><code>private fun captureSnapshot(screenName: String) {
@@ -183,11 +183,9 @@ Multimodal Review (when visual diffs trigger, or on targeted UX passes)</code></
             Pixel diffs show what moved, not whether the screen is readable. During SimplyFit's Phase 8 palette refresh, passing the JVM-rendered PNGs and UX spec to a multimodal review pass flagged a few visual issues that passed every unit test. Most were small nits around glanceability and keeping one consistent color per state (red for alerts, amber for caution, green for Zone 2 progress, neutral slate for defaults). I'm not sure how much of the color stuff jumps out right away to the human eye compared to an agent's eye, but as I use the app more I expect I'll subconsciously map colors to states, so keeping the design language consistent is worth it:
           </p>
 
-          <ul>
-            <li>
-              <strong>Tailor sheet (left = before, right = after):</strong> It was hard to tell at a glance which options were active, because the selected chips (<code>Sore &mdash; Protect Run</code>, <code>30-Min Express</code>) blended into the dark background (<code>1.26:1</code>) while unselected outlined chips stood out more. The dark amber caution pill also sat close enough to red (<code>1.08:1</code>) that caution looked like an error state. Adding a blue border + <code>&#x2713;</code> and warming up the amber fixed both.
-            </li>
-          </ul>
+          <p>
+            <strong>Tailor sheet (left = before, right = after):</strong> It was hard to tell at a glance which options were active, because the selected chips (<code>Sore &mdash; Protect Run</code>, <code>30-Min Express</code>) blended into the dark background (<code>1.26:1</code>) while unselected outlined chips stood out more. The dark amber caution pill also sat close enough to red (<code>1.08:1</code>) that caution looked like an error state. Adding a blue border + <code>&#x2713;</code> and warming up the amber fixed both.
+          </p>
 
           <figure>
             <a href="assets/android-agent-visual-ui-checks/tailor-chips-and-amber-before-after.png" target="_blank" rel="noopener noreferrer">
@@ -196,11 +194,9 @@ Multimodal Review (when visual diffs trigger, or on targeted UX passes)</code></
             <figcaption>Tailor Workout Sheet: Before (left) vs. After (right) — selected chip contrast (1.26:1) and dark amber pill separation.</figcaption>
           </figure>
 
-          <ul>
-            <li>
-              <strong>Today screen (left = before, right = after):</strong> Two more consistency nits: the red <code>Cap &le; 138 BPM</code> box signaled a peak-soreness alert while its <code>Why:</code> line hid the squat-soreness reason, and neutral states (<code>Streak: 0 wks</code>, <code>New routine</code>) reused the same green meant for Zone 2 progress. Aligning the <code>Why:</code> copy and moving neutral pills to slate kept each color tied to one meaning.
-            </li>
-          </ul>
+          <p>
+            <strong>Today screen (left = before, right = after):</strong> Two more consistency nits: the red <code>Cap &le; 138 BPM</code> box signaled a peak-soreness alert while its <code>Why:</code> line hid the squat-soreness reason, and neutral states (<code>Streak: 0 wks</code>, <code>New routine</code>) reused the same green meant for Zone 2 progress. Aligning the <code>Why:</code> copy and moving neutral pills to slate kept each color tied to one meaning.
+          </p>
 
           <figure>
             <a href="assets/android-agent-visual-ui-checks/today-cap-alert-before-after.png" target="_blank" rel="noopener noreferrer">
@@ -253,17 +249,17 @@ Multimodal Review (when visual diffs trigger, or on targeted UX passes)</code></
           </p>
 
           <p>
-            Most of the UI issues I actually caught happened while using the app in the gym, and they were usability problems rather than visual ones. To make reporting those easier on the spot, I queued a feature request (<a href="https://github.com/ravisvi/fit/issues/19" target="_blank" rel="noopener noreferrer">ravisvi/fit#19</a>) for an in-app button on every screen that attaches a screenshot and sanitized logs straight to a GitHub issue. Figuring out how to catch that kind of usability friction earlier is something I want to explore next.
+            Most of the UI issues I actually caught happened while using the app in the gym, and they were usability problems rather than visual ones. To make reporting those easier on the spot, I filed a feature request (<a href="https://github.com/ravisvi/fit/issues/19" target="_blank" rel="noopener noreferrer">ravisvi/fit#19</a>) for an in-app button on every screen that attaches a screenshot and sanitized logs straight to a GitHub issue, and TinyTeam merged it in <a href="https://github.com/ravisvi/fit/pull/35" target="_blank" rel="noopener noreferrer">PR #35</a>. Figuring out how to catch that kind of usability friction earlier is something I want to explore next.
+          </p>
+
+          <p>
+            Putting JVM rendering and pixel diffs in front of a multimodal model gave me a lightweight way to sanity-check agent UI changes on Linux CI. Full-screen diffs still get noisy on vertical shifts, Robolectric skips real keyboards and system dialogs, and macOS vs. Linux fonts can drift, so it does not replace real-device testing. As a starting point, though, it works well enough to catch real issues while I learn.
           </p>
 
           <h2>Next</h2>
 
           <p>
-            Putting JVM rendering and pixel diffs in front of a multimodal model gave me a lightweight way to sanity-check agent UI changes on Linux CI. Full-screen diffs still get noisy on vertical shifts, Robolectric skips real keyboards and system dialogs, and macOS vs. Linux fonts can drift, so it does not replace real-device testing or Roborazzi. As a starting point, though, it works well enough to catch real issues while I learn.
-          </p>
-
-          <p>
-            Next up, I'm letting TinyTeam run unattended on SimplyFit to collect real cost, noise, and merge numbers, shipping the in-app gym issue reporter (<a href="https://github.com/ravisvi/fit/issues/19" target="_blank" rel="noopener noreferrer">ravisvi/fit#19</a>), and adding Playwright and iOS adapters. If you're curious, check out both repos or follow the open issues on <a href="https://github.com/ravisvi/fit/issues" target="_blank" rel="noopener noreferrer">SimplyFit</a> and <a href="https://github.com/ravisvi/tinyteam/issues" target="_blank" rel="noopener noreferrer">TinyTeam</a>.
+            Next up, I'm testing the new in-app gym issue reporter (<a href="https://github.com/ravisvi/fit/pull/35" target="_blank" rel="noopener noreferrer">PR #35</a>) during real workouts, letting TinyTeam run unattended on SimplyFit to collect real cost, noise, and merge numbers, and adding Playwright and iOS adapters. If you're curious, check out both repos or follow the open issues on <a href="https://github.com/ravisvi/fit/issues" target="_blank" rel="noopener noreferrer">SimplyFit</a> and <a href="https://github.com/ravisvi/tinyteam/issues" target="_blank" rel="noopener noreferrer">TinyTeam</a>.
           </p>
         </div>
       </article>

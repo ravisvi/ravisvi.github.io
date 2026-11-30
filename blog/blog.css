@@ -328,6 +328,7 @@ a:hover {
   padding-top: 3px;
 }
 
+.log-body h2,
 .log-body h3 {
   font-size: 1.04rem;
   font-weight: 600;
